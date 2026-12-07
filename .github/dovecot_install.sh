@@ -31,27 +31,31 @@ sudo chmod 0640 "$DOVECOT_CONF" "$MAIL_CONF" "$IMAP_CONF" "$QUOTA_CONF"
 
 {
     echo "ssl = required"
-    echo "disable_plaintext_auth = yes"
-    echo "ssl_cert = <""$SSL_CERT"
-    echo "ssl_key = <""$SSL_KEY"
-    echo "ssl_protocols = !SSLv2 !SSLv3"
+    echo "auth_allow_cleartext = no"
+    echo "ssl_server_cert_file = ""$SSL_CERT"
+    echo "ssl_server_key_file = ""$SSL_KEY"
+    echo "ssl_min_protocol = TLSv1.2"
     echo "ssl_cipher_list = AES128+EECDH:AES128+EDH"
 } | sudo tee -a "$DOVECOT_CONF"
 
 {
-    echo "mail_plugins = \$mail_plugins quota"
+    echo "mail_plugins {"
+    echo "  quota = yes"
+    echo "}"
 } | sudo tee -a "$MAIL_CONF"
 
 {
     echo "protocol imap {"
-    echo "  mail_plugins = \$mail_plugins imap_quota"
+    echo "  mail_plugins {"
+    echo "    imap_quota = yes"
+    echo "  }"
     echo "}"
 } | sudo tee -a "$IMAP_CONF"
 
 {
-    echo "plugin {"
-    echo "  quota = maildir:User quota"
-    echo "  quota_rule = *:storage=1G"
+    echo "quota \"User quota\" {"
+    echo "  driver = maildir"
+    echo "  storage_size = 1G"
     echo "}"
 } | sudo tee -a "$QUOTA_CONF"
 
