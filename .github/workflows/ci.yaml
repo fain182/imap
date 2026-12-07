@@ -42,9 +42,15 @@ jobs:
           - "8.6"
         code-coverage:
           - "none"
+        imap:
+          - "extension"
         include:
           - php-version: "8.5"
             code-coverage: "pcov"
+            imap: "extension"
+          - php-version: "8.6"
+            code-coverage: "none"
+            imap: "polyfill"
 
     env:
       IMAP_SERVER_NAME: dovecot.travis.dev
@@ -60,7 +66,12 @@ jobs:
           coverage: "${{ matrix.code-coverage }}"
           php-version: "${{ matrix.php-version }}"
           ini-values: "${{ env.INI_VALUES }}"
-          extensions: "imap"
+          extensions: "${{ matrix.imap == 'polyfill' && ':imap' || 'imap' }}"
+      - name: "Replace ext-imap with fain182/ext-imap-polyfill"
+        if: ${{ matrix.imap == 'polyfill' }}
+        run: |
+          php -r 'exit((int) extension_loaded("imap"));'
+          composer require --dev --no-update fain182/ext-imap-polyfill:^0.7
       - uses: "ramsey/composer-install@v4"
         with:
           composer-options: "--ignore-platform-req=php"
